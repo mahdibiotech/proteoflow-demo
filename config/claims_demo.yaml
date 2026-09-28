@@ -1,0 +1,12 @@
+# Démonstration d'un score de « claim » générique. NE reflète PAS la méthode d'Elysia :
+# c'est une interface où insérer leur logique métier.
+claims:
+  - name: "Claim démo 1 : hausse du module A"
+    genes: [GENE0001, GENE0005, GENE0010, GENE0015, GENE0020, GENE0030, GENE0040, GENE0050, GENE0060, GENE0070]
+    direction: up
+  - name: "Claim démo 2 : baisse du module B"
+    genes: [GENE0080, GENE0090, GENE0100, GENE0110, GENE0120, GENE0130, GENE0140, GENE0150]
+    direction: down
+  - name: "Claim démo 3 : hausse du module C"
+    genes: [GENE0301, GENE0310, GENE0320, GENE0330, GENE0340]
+    direction: up

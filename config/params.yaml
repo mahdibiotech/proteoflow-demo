@@ -1,0 +1,47 @@
+# Paramètres de l'analyse : tout choix méthodologique est ici, donc tracé dans le rapport.
+project: "Démonstrateur ProteoFlow (données SYNTHÉTIQUES)"
+seed: 42
+output_dir: results/demo
+
+input:
+  format: diann_report            # diann_report | diann_pg_matrix | spectronaut
+  path: data/synthetic/report.tsv
+  metadata: data/synthetic/samples.tsv   # colonnes : sample, condition
+  diann:
+    q_value: 0.01
+    pg_q_value: 0.01
+    quant_col: PG.MaxLFQ
+
+filtering:
+  min_valid_fraction: 0.7         # protéine gardée si >= 70 % de valeurs dans au moins une condition
+
+normalization: median             # median | none
+
+imputation:
+  method: knn                     # knn | downshift | sample_min | none  (choix justifié : scripts/eval_synthetic.py + benchmark du rapport)
+  benchmark: [downshift, knn, sample_min]
+  downshift: {shift: 1.8, width: 0.3}
+  knn: {k: 5}
+
+qc:
+  n_proteins_ratio: {orange: 0.85, red: 0.70}   # par rapport à la médiane des échantillons
+  within_corr: {orange: 0.95, red: 0.90}        # corrélation intra-condition (médiane)
+  median_cv: {orange: 0.25, red: 0.40}
+
+stats:
+  reference: Control
+  alpha: 0.05
+  min_abs_log2fc: 0.58            # ~ facteur 1,5
+
+enrichment:
+  mode: offline                   # offline (GMT local) | string (API STRING, réseau requis)
+  gmt: data/synthetic/genesets.gmt
+  species: 9606
+  min_set_size: 5
+
+network:
+  contrast: TreatmentA_vs_Control
+  edges: geneset                  # geneset | string
+  max_nodes: 120
+
+claims_file: config/claims_demo.yaml

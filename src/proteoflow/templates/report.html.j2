@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>{{ title }}</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#1a202c;line-height:1.5}
+h1{border-bottom:3px solid #2f855a;padding-bottom:.3rem} h2{margin-top:2.2rem;color:#22543d}
+table{border-collapse:collapse;font-size:.85rem;margin:.6rem 0} th,td{border:1px solid #cbd5e0;padding:.25rem .55rem;text-align:right}
+th{background:#edf2f7} td:first-child,th:first-child{text-align:left}
+.vert{background:#c6f6d5}.orange{background:#feebc8}.rouge{background:#fed7d7}
+.note{background:#ebf8ff;border-left:4px solid #3182ce;padding:.6rem .9rem;margin:1rem 0;font-size:.9rem}
+.warn{background:#fffaf0;border-left:4px solid #dd6b20;padding:.6rem .9rem;margin:1rem 0;font-size:.9rem}
+img{max-width:100%} code{background:#edf2f7;padding:0 .25rem} .small{font-size:.8rem;color:#4a5568}
+</style></head><body>
+<h1>{{ title }}</h1>
+<p class="small">Rapport généré automatiquement — empreinte des résultats : <code>{{ results_hash[:16] }}</code></p>
+{% if synthetic %}<div class="warn"><b>Données synthétiques.</b> Ce rapport illustre le pipeline ; aucune conclusion biologique ne peut en être tirée.</div>{% endif %}
+
+<h2>1. Synthèse</h2>
+<ul>
+<li>{{ n_samples }} échantillons, {{ n_conditions }} conditions ({{ conditions }}) ; référence : <b>{{ reference }}</b>.</li>
+<li>{{ n_raw }} protéines quantifiées avant filtrage, <b>{{ n_kept }}</b> retenues ; {{ pct_imputed }} % de valeurs imputées.</li>
+{% for c in contrast_summary %}<li><b>{{ c.name }}</b> : {{ c.up }} protéines en hausse, {{ c.down }} en baisse (q&lt;{{ alpha }}, |log2FC| ≥ {{ min_lfc }}).</li>{% endfor %}
+<li>Échantillons à surveiller : {% if flagged %}{{ flagged|join(", ") }}{% else %}aucun{% endif %}.</li>
+</ul>
+
+<h2>2. Contrôle qualité</h2>
+<img src="data:image/png;base64,{{ fig_qc }}">
+{{ qc_table|safe }}
+
+<h2>3. Choix méthodologiques</h2>
+<ul>
+<li>Filtrage : ≥ {{ min_valid }} de valeurs valides dans au moins une condition.</li>
+<li>Normalisation : {{ normalization }} ; imputation retenue : <b>{{ impute_method }}</b>.</li>
+</ul>
+<img src="data:image/png;base64,{{ fig_imputation }}">
+{{ bench_table|safe }}
+<div class="note">Le benchmark masque des valeurs observées (aléatoirement = MCAR, ou parmi les faibles intensités = MNAR) et mesure l'erreur de reconstruction. Il éclaire le choix mais ne le remplace pas.</div>
+
+<h2>4. Résultats différentiels</h2>
+<img src="data:image/png;base64,{{ fig_volcano }}">
+{% for name, tbl in top_tables.items() %}<h3>{{ name }} — top 10</h3>{{ tbl|safe }}{% endfor %}
+
+<h2>5. Interprétation biologique</h2>
+{% if fig_enrichment %}<h3>Enrichissement ({{ network_contrast }})</h3><img src="data:image/png;base64,{{ fig_enrichment }}">{% else %}<p>Aucun terme enrichi.</p>{% endif %}
+{% if fig_network %}<h3>Réseau</h3><img src="data:image/png;base64,{{ fig_network }}"><p class="small">Fichiers Cytoscape : network_nodes.csv, network_edges.csv, network.graphml.</p>{% endif %}
+<h3>Scores de claims (démonstration)</h3>{{ claims_table|safe }}
+<div class="note">Score générique et paramétrable (voir <code>scoring.py</code>) ; ce n'est pas la méthode de calcul d'Elysia Bioscience.</div>
+
+<h2>6. Annexe de traçabilité</h2>
+<table>
+<tr><th>Élément</th><th>Valeur</th></tr>
+{% for k, v in trace.items() %}<tr><td>{{ k }}</td><td style="text-align:left"><code>{{ v }}</code></td></tr>{% endfor %}
+</table>
+<details><summary>Paramètres complets (YAML)</summary><pre>{{ params_yaml }}</pre></details>
+</body></html>
