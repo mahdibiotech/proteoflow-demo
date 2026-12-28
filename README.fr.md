@@ -2,9 +2,32 @@
 
 # ProteoFlow — Démonstrateur de pipeline protéomique DIA reproductible
 
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![R](https://img.shields.io/badge/R-ANOVA%20%2B%20Tukey-276DC3?logo=r&logoColor=white)](https://www.r-project.org/) [![DIA--NN](https://img.shields.io/badge/Entrée-DIA--NN-5A5A5A)](https://github.com/vdemichev/DiaNN) [![Cytoscape](https://img.shields.io/badge/Export-Cytoscape-2B9E6F)](https://cytoscape.org/) [![Tests](https://img.shields.io/badge/Tests-6%20documentés-success)](https://github.com/mahdibiotech/proteoflow-demo)
+
+**Positionnement :** traitement protéomique DIA reproductible, QC, benchmark d’imputation, analyse différentielle, enrichissement, export de réseaux et génération de rapports.
+
 De la sortie DIA-NN brute à un rapport HTML de type « livrable client », ProteoFlow enchaîne : import → filtrage → normalisation → contrôle qualité → imputation avec benchmark → ANOVA + Tukey → enrichissement → export de réseau Cytoscape → scores de claims → annexe de traçabilité.
 
 > **Les données fournies sont synthétiques**, générées par \`proteoflow synth\` avec des effets connus. Elles servent à démontrer et tester le pipeline sans données confidentielles. Elles ne permettent aucune conclusion biologique.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[report.tsv DIA-NN + métadonnées] --> B[Import et filtrage]
+  B --> C[Normalisation et QC échantillons]
+  C --> D[Imputation + benchmark]
+  D --> E[ANOVA + Tukey]
+  E --> F[Enrichissement]
+  F --> G[Export réseau<br/>Cytoscape / GraphML]
+  G --> H[Scores de claims]
+  H --> I[Rapport HTML + manifeste]
+  B --> J[Provenance et traçabilité]
+  C --> J
+  D --> J
+  E --> J
+  I --> J
+```
 
 ## Démarrage rapide
 
